@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    /* Visit https://aka.ms/tsconfig to read more about this file */
+
+    /* Language and Environment */
+    "target": "es2022",
+    "lib": ["ES2022"],
+
+    /* Modules */
+    "module": "ES2022",
+    "rootDir": "./",
+    "moduleResolution": "node", // 모듈 의존성 해석 방식
+    "resolveJsonModule": true, // json module 취급
+    "jsx": "react-jsx",
+
+    /* Emit */
+    "allowSyntheticDefaultImports": true, // export default commonJs === ES
+    "sourceMap": true,
+    "outDir": "./server/dist",
+    "esModuleInterop": true, // commonJS es로 가져오기
+    "forceConsistentCasingInFileNames": true, // file name 대소문자 구별 강제
+
+    /* Type Checking */
+    "strict": true,
+
+    /* Completeness */
+    "allowImportingTsExtensions": false, // import 시 확장자 표시 여부
+    "skipLibCheck": true // 라이브러리 type check skip
+  },
+  "include": ["client/App.tsx", "server"],
+  "exclude": ["node_modules", "server/dist"]
+}
