@@ -8,6 +8,8 @@ import { fileURLToPath } from "url";
 const path = fileURLToPath(import.meta.url);
 
 export default defineConfig({
+  base: "/",
+  appType: "custom",
   root: join(dirname(path), "client"),
   plugins: [react()],
 });

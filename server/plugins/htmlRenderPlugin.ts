@@ -4,25 +4,33 @@ import fs from "fs";
 import fp from "fastify-plugin";
 import { resolve } from "path";
 import { rootDir } from "../../config";
+import { createServer as createViteServer } from "vite";
 
-import React from "react";
-import { renderToString } from "react-dom/server";
-import App from "../../client/App";
-
+// Pre-transform error: Failed to load url /.well-known/appspecific/src/index.tsx
+// https://stackoverflow.com/questions/79629915/well-known-appspecific-com-chrome-devtools-json-request
+// chrome DevTools 로 인해서 생김.
 const renderer: FastifyPluginAsync = async (fastify) => {
   const isProd = process.env.NODE_ENV === "production";
-  fastify.register(fastifyExpress);
+  const vite = await createViteServer({
+    appType: "custom",
+    server: { middlewareMode: true },
+    base: "/",
+  });
 
-  fastify.get("*", async (req, reply) => {
-    const appHtml = renderToString(React.createElement(App));
+  await fastify.register(fastifyExpress);
+  fastify.use(vite.middlewares);
+
+  fastify.get("/*", async (req, reply) => {
+    const { render } = await vite.ssrLoadModule("/src/entry-server.tsx");
+    const { html: appHtml, data } = await render(req);
 
     let template = "";
     if (isProd) {
       template = fs.readFileSync(resolve(rootDir, "client/dist"), "utf-8");
     } else {
-      const { createServer: createViteServer } = await import("vite");
-      const vite = await createViteServer({ server: { middlewareMode: true } });
-      fastify.use(vite.middlewares);
+      // await import("../../client/");
+
+      // fastify.use(vite.middlewares);
       template = fs.readFileSync(
         resolve(rootDir, "client/index.html"),
         "utf-8"
@@ -31,7 +39,22 @@ const renderer: FastifyPluginAsync = async (fastify) => {
     }
 
     const html = template.replace("<!--ssr-outlet-->", appHtml);
-    reply.type("text/html").send(html);
+    // .replace(
+    //   "<!--ssr-data-->",
+    //   `<script>window.__SSR_DATA__ = ${JSON.stringify(data)}</script>`
+    // );
+    reply
+      .code(200)
+      .type("text/html; charset=utc-8")
+      .header("Cache-Control", "no-chache, must-revalidate")
+      .header("Pragma", "no-cache")
+      .header("Expires", "0");
+
+    reply.removeHeader?.("etag");
+    reply.removeHeader?.("last-modified");
+    reply.raw.removeHeader?.("ETag");
+    reply.raw.removeHeader?.("Last-Modified");
+    reply.send(html);
   });
 };
 
