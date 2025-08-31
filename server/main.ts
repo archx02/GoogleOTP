@@ -1,5 +1,6 @@
 import Fastify from "fastify";
-import htmlRenderPlugin from "./plugins/htmlRenderPlugin";
+import htmlRenderPlugin from "./plugins/htmlRenderPlugin.js";
+import routes from "./routes/index.js";
 
 const server = Fastify({
   logger: {
@@ -10,6 +11,7 @@ const server = Fastify({
 });
 
 server.register(htmlRenderPlugin);
+server.register(routes);
 
 server.setErrorHandler((err, req, reply) => {
   console.error(err);
