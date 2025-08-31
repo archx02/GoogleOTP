@@ -6,7 +6,8 @@
 
     /* Modules */
     "rootDir": "./",
-    "moduleResolution": "node", // 모듈 의존성 해석 방식
+    "module": "nodenext",
+    "moduleResolution": "nodenext", // 모듈 의존성 해석 방식
     "resolveJsonModule": true, // json module 취급
 
     /* Emit */
