@@ -20,6 +20,6 @@
     /* Completeness */
     "allowImportingTsExtensions": false // import 시 확장자 표시 여부
   },
-  "include": ["client/App.tsx", "server"],
+  "include": ["client/App.tsx", "server/src"],
   "exclude": ["node_modules", "server/dist"]
 }

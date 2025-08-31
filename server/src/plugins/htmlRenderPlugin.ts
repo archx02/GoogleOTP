@@ -3,7 +3,7 @@ import fastifyExpress from "@fastify/express";
 import fs from "fs";
 import fp from "fastify-plugin";
 import { resolve } from "path";
-import { rootDir } from "../../config/index.js";
+import { rootDir } from "../../../config/index.js";
 import { createServer as createViteServer } from "vite";
 
 // Pre-transform error: Failed to load url /.well-known/appspecific/src/index.tsx
