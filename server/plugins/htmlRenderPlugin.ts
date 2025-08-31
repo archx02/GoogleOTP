@@ -3,7 +3,7 @@ import fastifyExpress from "@fastify/express";
 import fs from "fs";
 import fp from "fastify-plugin";
 import { resolve } from "path";
-import { rootDir } from "../../config";
+import { rootDir } from "../../config/index.js";
 import { createServer as createViteServer } from "vite";
 
 // Pre-transform error: Failed to load url /.well-known/appspecific/src/index.tsx
@@ -25,12 +25,10 @@ const renderer: FastifyPluginAsync = async (fastify) => {
     const { html: appHtml, data } = await render(req);
 
     let template = "";
+
     if (isProd) {
       template = fs.readFileSync(resolve(rootDir, "client/dist"), "utf-8");
     } else {
-      // await import("../../client/");
-
-      // fastify.use(vite.middlewares);
       template = fs.readFileSync(
         resolve(rootDir, "client/index.html"),
         "utf-8"
@@ -39,10 +37,7 @@ const renderer: FastifyPluginAsync = async (fastify) => {
     }
 
     const html = template.replace("<!--ssr-outlet-->", appHtml);
-    // .replace(
-    //   "<!--ssr-data-->",
-    //   `<script>window.__SSR_DATA__ = ${JSON.stringify(data)}</script>`
-    // );
+
     reply
       .code(200)
       .type("text/html; charset=utc-8")
